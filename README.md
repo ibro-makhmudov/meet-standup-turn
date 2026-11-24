@@ -23,6 +23,7 @@ No account, no setup, no team list. Names come from the call and never leave you
   People who are absent are skipped; days you missed are caught up.
 - **Numbered speaking order** starting with today's first speaker, with you and the person before you marked;
   teammates who aren't in the call are shown greyed in their place.
+- **Greeting** when you join the call: "Hi Anna! Imre goes first today ☕", for 10 seconds (click to hide).
 - **Who is speaking** (beta): "Anna is speaking · 3 before you", "you're next", and a live marker in the order.
 - **Exceptions**: mark the person leading the meeting as **Speaks last** (never starts, always at the end)
   and guests as **Not in standup** (left out of the order).

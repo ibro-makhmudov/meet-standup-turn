@@ -154,6 +154,7 @@
   // over when clearly more active than the current speaker.
   const RATE_MS = 2000;
   const MIN_CHANGES = 4; // changes within RATE_MS to count as talking
+  const GREET_MS = 10000;
   const STILL_CURRENT_MS = 15000; // after the speaker stops, they stay "current" for a while (pauses, questions)
   const activity = new Map(); // name -> change timestamps within RATE_MS
   let currentSpeaker = null;
@@ -223,6 +224,8 @@
       .name { font: 500 16px/22px "Google Sans", Roboto, sans-serif; color: #e3e3e3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .pos { flex: none; font-size: 12px; line-height: 16px; color: #c4c7c5; background: #333537; border-radius: 8px; padding: 4px 8px;
              font-variant-numeric: tabular-nums; }
+      .greet { margin: 8px 8px 0; padding: 8px 12px; border-radius: 12px; background: rgba(168,199,250,.12); color: #a8c7fa;
+               font: 500 13px/18px "Google Sans", Roboto, sans-serif; cursor: pointer; overflow-wrap: anywhere; }
       .icon-btn { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: #c4c7c5;
                   display: grid; place-items: center; cursor: pointer; }
       .icon-btn:hover { background: rgba(227,227,227,.08); color: #e3e3e3; }
@@ -319,6 +322,8 @@
     callSeenAt: null,
     present: null,
     starter: null,
+    greet: null,
+    greeted: false,
   };
 
   // Updates for the unpacked install: "Update available" from GitHub, then, once the new files are
@@ -384,6 +389,11 @@
     const ex = exOf(team);
     const starter = R.starterToday(team && team.last, t, team ? team.known : [], present, ex);
     if (present && present.length >= 3 && !ui.callSeenAt) ui.callSeenAt = Date.now();
+    if (ui.callSeenAt && !ui.min && !ui.greeted && me) {
+      ui.greeted = true;
+      ui.greet = { until: Date.now() + GREET_MS, pick: Math.floor(Math.random() * 1000) };
+    }
+    if (ui.greet && Date.now() >= ui.greet.until) ui.greet = null;
     if (starter && team.last.date < t && ui.callSeenAt && Date.now() - ui.callSeenAt >= AUTO_SAVE_MS) {
       team.last = { date: t, starter };
       await saveGroups();
@@ -393,7 +403,7 @@
     ui.present = present;
     ui.starter = starter;
     const talk = speakers(present);
-    const sig = JSON.stringify([present, me, starter, turn, ex, talk, ui.update, ui.onDisk, ui.reloaded, ui.min, ui.menu, ui.order, ui.rowMenu, team && !!team.last, snap && snap.avatars]);
+    const sig = JSON.stringify([present, me, starter, turn, ex, talk, ui.update, ui.onDisk, ui.reloaded, ui.min, ui.menu, ui.order, ui.rowMenu, !!ui.greet, team && !!team.last, snap && snap.avatars]);
     if (sig === ui.lastSig) return;
     ui.lastSig = sig;
     render(present, me, starter, turn, ex, talk);
@@ -426,6 +436,10 @@
       const msg = !me ? 'Can’t find you in the call' : ex.skip.includes(me) ? 'You’re not in the order' : 'Not enough people yet';
       top = `<div class="av" style="background:#333537;color:#c4c7c5">${svg(ICON.voice)}</div>
         <div class="txt"><div class="lbl">Standup turn</div><div class="name">${msg}</div></div>`;
+    } else if (turn.end && starter) {
+      top = `${avatar(starter, avatars)}
+        <div class="txt"><div class="lbl">Today starts</div><div class="name" title="${esc(starter)}">${esc(starter)}</div></div>
+        <span class="pos" title="You speak at the end of today's order">you're last</span>`;
     } else if (!turn.before && turn.end) {
       top = `${avatar(me, avatars, 'me')}
         <div class="txt"><div class="lbl">Your turn</div><div class="name">You speak at the end</div></div>`;
@@ -437,6 +451,8 @@
         <div class="txt"><div class="lbl">You speak after</div><div class="name" title="${esc(turn.before)}">${esc(turn.before)}</div></div>
         ${turn.position ? `<span class="pos" title="Your place in today's order">${turn.position} of ${turn.total}</span>` : ''}`;
     }
+    const hi = ui.greet && R.greeting({ me, starter, pick: ui.greet.pick });
+    const greet = hi ? `<div class="greet" data-a="greetoff" title="Click to hide">${esc(hi)}</div>` : '';
     // live progress: who is speaking and how many are left before you
     let now = '';
     if (present && turn && talk.current) {
@@ -501,7 +517,7 @@
           : '';
 
     wrap.innerHTML = `<div class="card">
-        <div class="top">${top}<button class="icon-btn" data-a="min" title="Minimize">${svg(ICON.min)}</button></div>${now}
+        ${greet}<div class="top">${top}<button class="icon-btn" data-a="min" title="Minimize">${svg(ICON.min)}</button></div>${now}
         ${row}${upd}</div>`;
     const sel = root.querySelector('.menu .sel');
     if (sel) sel.parentElement.scrollTop = sel.offsetTop - 8;
@@ -541,12 +557,16 @@
     } else if (a === 'order') {
       ui.order = !ui.order;
       localStorage.setItem('standup-order', ui.order ? '1' : '0');
+    } else if (a === 'greetoff') {
+      ui.greet = null;
     } else if (a === 'pick') {
+      ui.greet = null;
       if (!team) newTeam(code());
       team.last = { date: today(), starter: el.dataset.n };
       ui.menu = false;
       await saveGroups();
     } else if (a === 'clear') {
+      ui.greet = null;
       if (team) team.last = null;
       ui.menu = false;
       await saveGroups();

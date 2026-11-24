@@ -125,3 +125,42 @@ test('exceptions are kept when teams merge', () => {
   const b = { id: 'b', codes: ['l2'], known: TEAM, ex: { last: [], skip: ['Guest'] } };
   assert.deepEqual(R.mergeGroups([a, b])[0].ex, { last: ['Nóra Pap'], skip: ['Guest'] });
 });
+
+test('greeting names me and the starter, and varies with pick', () => {
+  for (const pick of [0, 1, 2, 3]) {
+    const g = R.greeting({ me: 'Anna Tóth', starter: 'Imre Fekete', pick });
+    assert.ok(g.length > 0);
+    assert.ok(g.includes('Anna') && g.includes('Imre'));
+    assert.equal(g.includes('Fekete') || g.includes('Tóth'), false);
+  }
+});
+
+test('greeting when I start does not name anyone else', () => {
+  for (const pick of [0, 1, 2, 3]) {
+    const g = R.greeting({ me: 'Balázs Nagy', starter: 'Balázs Nagy', pick });
+    assert.ok(g.includes('Balázs'));
+    assert.equal(g.includes('Imre') || g.includes('Anna'), false);
+  }
+});
+
+test('greeting without a starter asks to pick, plain text', () => {
+  const g = R.greeting({ me: 'Nóra Pap', starter: null, pick: 5 });
+  assert.ok(g.endsWith('Pick it below ↓'));
+  assert.ok(g.includes('Nóra'));
+  assert.equal(/\p{Extended_Pictographic}/u.test(g), false);
+});
+
+test('greeting without my name is empty', () => {
+  assert.equal(R.greeting({ me: null, starter: 'Imre Fekete', pick: 0 }), '');
+});
+
+test('greeting is deterministic for the same input and pick', () => {
+  const args = { me: 'Dávid Szabó', starter: 'Anna Tóth', pick: 7 };
+  assert.equal(R.greeting(args), R.greeting({ ...args }));
+});
+
+test('greeting uses only the first word of a Cyrillic name', () => {
+  const g = R.greeting({ me: 'Шамсиддин Тажбаев', starter: 'Imre Fekete', pick: 0 });
+  assert.ok(g.includes('Шамсиддин'));
+  assert.equal(g.includes('Тажбаев'), false);
+});

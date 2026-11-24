@@ -130,7 +130,19 @@
     return out;
   }
 
-  const api = { speakingOrder, sameTeam, findGroup, mergeGroups, newerVersion, cmp, sortNames, ymd, parse, addDays, isWeekday, nextAfter, myTurn, starterToday };
+  // Welcome line when joining the call. pick: non-negative integer choosing the wording.
+  function greeting({ me, starter, pick }) {
+    const first = (name) => name.split(/\s+/)[0];
+    if (!me) return '';
+    const n = first(me);
+    if (!starter) return `Hi ${n}. Who starts today? Pick it below ↓`;
+    const lines = starter === me
+      ? [`Hey ${n}, it's you today. Deep breath 🎤`, `Hi ${n}! You break the silence today 🎤`]
+      : [`Hey ${n} 👋 ${first(starter)} starts today. No need to ask 😄`, `Hi ${n}! ${first(starter)} goes first today ☕`, `Spoiler for ${n}: ${first(starter)} starts today 🎤`];
+    return lines[pick % lines.length];
+  }
+
+  const api = { greeting, speakingOrder, sameTeam, findGroup, mergeGroups, newerVersion, cmp, sortNames, ymd, parse, addDays, isWeekday, nextAfter, myTurn, starterToday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StandupRotation = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
