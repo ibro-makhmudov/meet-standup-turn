@@ -18,7 +18,7 @@ No account, no setup, no team list. Names come from the call and never leave you
 
 - Shows **after whom you speak** in an alphabetical standup, live, in the Meet call.
 - **Works on its own**: no need to open the People panel; the card appears a second after you join.
-- **Drag it anywhere**: move the card (or the minimized button) wherever it doesn't cover Meet; the spot is kept for the next calls.
+- **Drag it anywhere**: move the card wherever it doesn't cover Meet; the spot is kept for the next calls.
 - **Progress bar** through today's order, and the card lights up when you're next (blue) or it's your turn (green).
 - **Updates live** when people join or leave (late joiners, two people with similar names, someone dropping out).
 - **Who starts today** (optional): pick once, then it rotates alphabetically every weekday by itself.
@@ -33,7 +33,7 @@ No account, no setup, no team list. Names come from the call and never leave you
   standup is recognised by who is in the call.
 - Handles Meet's quirks: your own name pinned on top, "Merged audio" groups from meeting rooms,
   the same account joined from two devices, accents in names (Dávid / David).
-- **Looks like Meet**: dark Material card, Meet-style menu, can be minimized to a small button that still shows your turn, and dragged anywhere.
+- **Looks like Meet**: dark Material card, Meet-style menu, folds to one line that still shows your turn, and can be dragged anywhere.
 - **Private**: no account, no server, no analytics; data stays in your browser.
 - **Toolbar window**: click the icon to see update status, your standups (who starts today and next time,
   links, people) and fix or forget them. The icon shows **↑** when an update is waiting.
@@ -146,12 +146,12 @@ The starter is remembered for the **team**, not for one link. When you join a li
 it looks at who is in the call: if at least 3 people and 60% of them are a team it knows, it's the same standup
 and the rotation continues. A call with different people (a 1:1, another team) starts its own record.
 
-### Minimize
+### Fold
 
-Click **–** to shrink the card to a small button that still shows your turn ("After David · 9/12", "You're next"); click it to open the card again.
-Drag the card or the button by any empty spot to move it; it stays there in the next calls.
+Click the **⌃** button (top right) to fold the card to its top row, "You speak after David Varga 9/12"; click **⌄** in the same spot to open it again.
+Drag the card by any empty spot to move it; it stays there in the next calls.
 
-<img src="docs/minimized.png" alt="Minimized button: After David · 9/12" width="184">
+<img src="docs/minimized.png" alt="Folded card: You speak after David Varga, 9/12" width="330">
 
 ## The toolbar window
 

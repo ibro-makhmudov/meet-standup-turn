@@ -195,7 +195,6 @@
     voice: 'M9 13c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm6.08-7.95c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27l-1.68 1.69zM20.07 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.07 16c3.9-3.89 3.91-9.95 0-14z',
     down: 'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z',
     check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
-    min: 'M19 13H5v-2h14v2z',
     flag: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z',
     up: 'M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z',
     less: 'M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z',
@@ -219,7 +218,7 @@
       .card::before { content: ""; position: absolute; top: 6px; left: 50%; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px;
                       background: #5f6368; opacity: 0; transition: opacity .15s; }
       .card:hover::before { opacity: 1; }
-      .wrap.dragging .card, .wrap.dragging .pill { cursor: grabbing; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+      .wrap.dragging .card { cursor: grabbing; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
       .card.next { border-color: rgba(168,199,250,.7); box-shadow: 0 0 0 4px rgba(168,199,250,.14), 0 8px 28px rgba(0,0,0,.4); }
       .card.mine { border-color: rgba(109,213,140,.7); box-shadow: 0 0 0 4px rgba(109,213,140,.14), 0 8px 28px rgba(0,0,0,.4); }
       .top { display: flex; align-items: center; gap: 12px; padding: 18px 8px 12px 16px; }
@@ -239,12 +238,15 @@
       .greet { margin: 14px 12px 0; padding: 8px 12px; border-radius: 12px; background: rgba(168,199,250,.1); color: #a8c7fa;
                font: 500 13px/18px "Google Sans", Roboto, sans-serif; cursor: pointer; overflow-wrap: anywhere; animation: in .3s ease-out; }
       @keyframes in { from { opacity: 0; transform: translateY(-4px); } }
-      .enter { animation: pop .18s cubic-bezier(.2,0,0,1); transform-origin: top right; }
-      @keyframes pop { from { opacity: 0; transform: scale(.85); } }
-      @media (prefers-reduced-motion: reduce) { .enter, .greet { animation: none; } }
       .icon-btn { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: #9aa0a6;
                   display: grid; place-items: center; cursor: pointer; }
       .icon-btn:hover { background: rgba(227,227,227,.08); color: #e3e3e3; }
+      .fold { background: rgba(255,255,255,.06); color: #c4c7c5; }
+      .fold:hover { background: rgba(255,255,255,.12); }
+      .card.folded .top { padding-bottom: 16px; }
+      .more.enter { animation: unfold .2s cubic-bezier(.2,0,0,1); }
+      @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
+      @media (prefers-reduced-motion: reduce) { .more.enter, .greet { animation: none; } }
       .bar { display: flex; gap: 3px; padding: 0 16px 14px; }
       .bar i { flex: 1; height: 4px; border-radius: 2px; background: #3c4043; transition: background .3s; }
       .bar i.done { background: #80868b; }
@@ -316,16 +318,6 @@
                    cursor: pointer; padding: 4px 8px; border-radius: 8px; }
       .upd .link:hover { background: rgba(168,199,250,.08); }
       .upd.note { color: #c4c7c5; }
-      .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 4px 16px 4px 4px; border-radius: 22px; position: relative;
-              border: 1px solid rgba(255,255,255,.08); background: rgba(32,33,36,.94); backdrop-filter: blur(20px) saturate(1.4);
-              color: #e3e3e3; font: 500 14px "Google Sans", Roboto, sans-serif; white-space: nowrap; cursor: grab; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
-      .pill.bare { padding-right: 4px; }
-      .pill:hover { background: rgba(45,47,49,.96); }
-      .pill .av { width: 34px; height: 34px; font-size: 15px; }
-      .pill small { font-size: 12px; font-weight: 400; color: #9aa0a6; font-variant-numeric: tabular-nums; }
-      .pill.next { border-color: rgba(168,199,250,.7); color: #a8c7fa; }
-      .pill.mine { border-color: rgba(109,213,140,.7); color: #6dd58c; }
-      .pill .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #a8c7fa; }
       .shimmer { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #333537 25%, #3c3e40 50%, #333537 75%);
                  background-size: 200% 100%; animation: sh 1.2s infinite; }
       @keyframes sh { to { background-position: -200% 0; } }
@@ -334,7 +326,7 @@
   const wrap = root.querySelector('.wrap');
   document.body.appendChild(host);
 
-  // drag the card (or the minimized pill) anywhere on the screen; the spot is kept for the next calls
+  // drag the card anywhere on the screen; the spot is kept for the next calls
   let spot = null;
   try { spot = JSON.parse(localStorage.getItem('standup-pos')); } catch { spot = null; }
   function place() {
@@ -347,17 +339,6 @@
     wrap.style.left = `${x}px`;
     wrap.style.top = `${y}px`;
     wrap.style.setProperty('--room', `${innerHeight - y - rest - 16}px`);
-  }
-  // minimize / expand: the pill appears right under the – button, and the card opens with its – button
-  // under the pill, so the pointer stays on the control and a second click undoes the first
-  function anchor() {
-    if (!ui.anchor) return;
-    const btn = root.querySelector('[data-a=min]');
-    let dy = btn ? btn.offsetHeight / 2 : wrap.offsetHeight / 2;
-    for (let el = btn; el && el !== wrap; el = el.offsetParent) dy += el.offsetTop + el.offsetParent.clientTop; // offsets ignore the opening animation
-    spot = { x: ui.anchor.right - wrap.getBoundingClientRect().width, y: ui.anchor.cy - dy };
-    localStorage.setItem('standup-pos', JSON.stringify(spot));
-    ui.anchor = null;
   }
   let drag = null, dragged = false;
   wrap.addEventListener('pointerdown', (e) => {
@@ -415,7 +396,7 @@
     starter: null,
     greet: null,
     greeted: false,
-    anchor: null, // where the – button or the pill was, to keep it under the pointer when switching
+    opened: false, // just unfolded: animate the rest of the card in
   };
 
   // Updates for the unpacked install: "Update available" from GitHub, then, once the new files are
@@ -520,24 +501,11 @@
 
   function render(present, me, starter, turn, ex, talk) {
     const avatars = snap && snap.avatars;
-    const first = (n) => n.split(/\s+/)[0];
     // mine: you're speaking or you open today; next: the person before you is speaking
     const state = !turn ? ''
       : talk.current === me || (!turn.before && !turn.end && starter && !talk.current) ? 'mine'
         : turn.before && talk.current === turn.before ? 'next' : '';
     const posTxt = turn && turn.position ? `${turn.position}<small>/${turn.total}</small>` : '';
-    if (ui.min) {
-      const label = !turn ? ''
-        : state === 'mine' ? 'Your turn' : state === 'next' ? 'You’re next'
-          : turn.end ? 'You’re last' : !turn.before ? 'You start' : `After ${esc(first(turn.before))}`;
-      const icon = turn && turn.before && state !== 'mine' ? avatar(turn.before, avatars)
-        : `<div class="av" style="background:#333537;color:#c4c7c5">${svg(ICON.voice, 18)}</div>`;
-      wrap.innerHTML = `<button class="pill ${state}${label ? '' : ' bare'}${ui.anchor ? ' enter' : ''}" data-a="expand" title="${esc(turn && turn.before ? 'You speak after ' + turn.before : 'Standup turn')}">
-        ${icon}${label ? `<span>${label}${posTxt ? ` <small>· ${posTxt}</small>` : ''}</span>` : ''}${ui.update ? '<span class="dot"></span>' : ''}</button>`;
-      anchor();
-      place();
-      return;
-    }
     let top;
     if (!present) {
       top = `<div class="av" style="background:#333537"></div>
@@ -634,10 +602,12 @@
                title="Get the new files (git pull or the ZIP link), then come back here">${svg(ICON.up, 16)}Update ${esc(ui.update)} available</a>`
           : '';
 
-    wrap.innerHTML = `<div class="card ${state}${ui.anchor ? ' enter' : ''}">
-        ${greet}<div class="top">${top}<button class="icon-btn" data-a="min" title="Minimize">${svg(ICON.min)}</button></div>${bar}${now}
-        ${row}${upd}</div>`;
-    anchor();
+    // one chevron in the same spot folds the card to its top row and opens it again
+    const fold = `<button class="icon-btn fold" data-a="${ui.min ? 'expand' : 'min'}" title="${ui.min ? 'Show more' : 'Show less'}" aria-expanded="${!ui.min}">${svg(ui.min ? ICON.down : ICON.less)}</button>`;
+    wrap.innerHTML = `<div class="card ${state}${ui.min ? ' folded' : ''}">
+        ${greet}<div class="top">${top}${fold}</div>
+        ${ui.min ? upd : `<div class="more${ui.opened ? ' enter' : ''}">${bar}${now}${row}${upd}</div>`}</div>`;
+    ui.opened = false;
     place();
     const sel = root.querySelector('.menu .sel');
     if (sel) sel.parentElement.scrollTop = sel.offsetTop - 8;
@@ -657,9 +627,8 @@
     e.stopPropagation();
     const a = el.dataset.a;
     if (a === 'min' || a === 'expand') {
-      const r = wrap.getBoundingClientRect(), b = el.getBoundingClientRect();
-      ui.anchor = { right: r.right, cy: b.top + b.height / 2 };
       ui.min = a === 'min';
+      ui.opened = !ui.min;
       ui.menu = false;
       localStorage.setItem('standup-min', ui.min ? '1' : '0');
     } else if (a === 'menu') {
