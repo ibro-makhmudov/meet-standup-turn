@@ -239,6 +239,9 @@
       .greet { margin: 14px 12px 0; padding: 8px 12px; border-radius: 12px; background: rgba(168,199,250,.1); color: #a8c7fa;
                font: 500 13px/18px "Google Sans", Roboto, sans-serif; cursor: pointer; overflow-wrap: anywhere; animation: in .3s ease-out; }
       @keyframes in { from { opacity: 0; transform: translateY(-4px); } }
+      .enter { animation: pop .18s cubic-bezier(.2,0,0,1); transform-origin: top right; }
+      @keyframes pop { from { opacity: 0; transform: scale(.85); } }
+      @media (prefers-reduced-motion: reduce) { .enter, .greet { animation: none; } }
       .icon-btn { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: #9aa0a6;
                   display: grid; place-items: center; cursor: pointer; }
       .icon-btn:hover { background: rgba(227,227,227,.08); color: #e3e3e3; }
@@ -345,6 +348,17 @@
     wrap.style.top = `${y}px`;
     wrap.style.setProperty('--room', `${innerHeight - y - rest - 16}px`);
   }
+  // minimize / expand: the pill appears right under the – button, and the card opens with its – button
+  // under the pill, so the pointer stays on the control and a second click undoes the first
+  function anchor() {
+    if (!ui.anchor) return;
+    const btn = root.querySelector('[data-a=min]');
+    let dy = btn ? btn.offsetHeight / 2 : wrap.offsetHeight / 2;
+    for (let el = btn; el && el !== wrap; el = el.offsetParent) dy += el.offsetTop + el.offsetParent.clientTop; // offsets ignore the opening animation
+    spot = { x: ui.anchor.right - wrap.getBoundingClientRect().width, y: ui.anchor.cy - dy };
+    localStorage.setItem('standup-pos', JSON.stringify(spot));
+    ui.anchor = null;
+  }
   let drag = null, dragged = false;
   wrap.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.menu, .order')) return;
@@ -401,6 +415,7 @@
     starter: null,
     greet: null,
     greeted: false,
+    anchor: null, // where the – button or the pill was, to keep it under the pointer when switching
   };
 
   // Updates for the unpacked install: "Update available" from GitHub, then, once the new files are
@@ -517,8 +532,9 @@
           : turn.end ? 'You’re last' : !turn.before ? 'You start' : `After ${esc(first(turn.before))}`;
       const icon = turn && turn.before && state !== 'mine' ? avatar(turn.before, avatars)
         : `<div class="av" style="background:#333537;color:#c4c7c5">${svg(ICON.voice, 18)}</div>`;
-      wrap.innerHTML = `<button class="pill ${state}${label ? '' : ' bare'}" data-a="expand" title="${esc(turn && turn.before ? 'You speak after ' + turn.before : 'Standup turn')}">
+      wrap.innerHTML = `<button class="pill ${state}${label ? '' : ' bare'}${ui.anchor ? ' enter' : ''}" data-a="expand" title="${esc(turn && turn.before ? 'You speak after ' + turn.before : 'Standup turn')}">
         ${icon}${label ? `<span>${label}${posTxt ? ` <small>· ${posTxt}</small>` : ''}</span>` : ''}${ui.update ? '<span class="dot"></span>' : ''}</button>`;
+      anchor();
       place();
       return;
     }
@@ -618,9 +634,10 @@
                title="Get the new files (git pull or the ZIP link), then come back here">${svg(ICON.up, 16)}Update ${esc(ui.update)} available</a>`
           : '';
 
-    wrap.innerHTML = `<div class="card ${state}">
+    wrap.innerHTML = `<div class="card ${state}${ui.anchor ? ' enter' : ''}">
         ${greet}<div class="top">${top}<button class="icon-btn" data-a="min" title="Minimize">${svg(ICON.min)}</button></div>${bar}${now}
         ${row}${upd}</div>`;
+    anchor();
     place();
     const sel = root.querySelector('.menu .sel');
     if (sel) sel.parentElement.scrollTop = sel.offsetTop - 8;
@@ -640,6 +657,8 @@
     e.stopPropagation();
     const a = el.dataset.a;
     if (a === 'min' || a === 'expand') {
+      const r = wrap.getBoundingClientRect(), b = el.getBoundingClientRect();
+      ui.anchor = { right: r.right, cy: b.top + b.height / 2 };
       ui.min = a === 'min';
       ui.menu = false;
       localStorage.setItem('standup-min', ui.min ? '1' : '0');
