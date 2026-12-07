@@ -164,3 +164,29 @@ test('greeting uses only the first word of a Cyrillic name', () => {
   assert.ok(g.includes('Шамсиддин'));
   assert.equal(g.includes('Тажбаев'), false);
 });
+
+test('starter saved by itself today follows people joining late', () => {
+  const base = { date: '2026-10-12', starter: 'Nóra Pap' };
+  const early = without('Péter Lakatos');
+  const auto = { date: '2026-10-13', starter: 'Ádám Kovács', auto: true, base, here: early };
+  assert.equal(R.starterToday(base, '2026-10-13', TEAM, early), 'Ádám Kovács');
+  assert.equal(R.starterToday(auto, '2026-10-13', TEAM, early), 'Ádám Kovács');
+  assert.equal(R.starterToday(auto, '2026-10-13', TEAM, TEAM), 'Péter Lakatos'); // Péter joined
+});
+
+test('starter saved by itself: the next day builds on the final value', () => {
+  const base = { date: '2026-10-12', starter: 'Nóra Pap' };
+  const auto = { date: '2026-10-13', starter: 'Péter Lakatos', auto: true, base, here: TEAM };
+  assert.equal(R.starterToday(auto, '2026-10-14', TEAM, TEAM), 'Ádám Kovács');
+});
+
+test('starter saved by itself: without the call (toolbar window) the saved value is shown', () => {
+  const base = { date: '2026-10-12', starter: 'Nóra Pap' };
+  const auto = { date: '2026-10-13', starter: 'Ádám Kovács', auto: true, base, here: without('Péter Lakatos') };
+  assert.equal(R.starterToday(auto, '2026-10-13', TEAM, null), 'Ádám Kovács');
+});
+
+test('a starter picked today stays when people join', () => {
+  const picked = { date: '2026-10-13', starter: 'Anna Tóth' };
+  assert.equal(R.starterToday(picked, '2026-10-13', TEAM, TEAM), 'Anna Tóth');
+});

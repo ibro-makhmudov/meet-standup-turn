@@ -64,12 +64,14 @@
       : { before: regular[(i - 1 + regular.length) % regular.length], position: null, total, end };
   }
 
-  // last: { date: 'YYYY-MM-DD', starter } — the latest known starter.
+  // last: { date: 'YYYY-MM-DD', starter } — the latest known starter. A starter saved by itself today
+  // ({ auto: true, base }) is worked out again from base while people join; a picked one stays.
   // ex: exceptions (see above); people in it never start.
   // known: everyone ever seen in this meeting (used to step over days you missed).
   // present: names in the call now, or null if unknown.
   function starterToday(last, today, known, present, ex) {
     if (!last || !last.starter) return null;
+    if (last.auto && last.base && last.date >= today && present) return starterToday(last.base, today, known, present, ex);
     const out = new Set([...exLast(ex), ...exSkip(ex)]);
     const here = present ? new Set(present) : null;
     const ok = (n) => !here || here.has(n);

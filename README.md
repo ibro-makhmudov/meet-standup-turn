@@ -5,10 +5,10 @@ For daily standups in **Google Meet** where people speak in **alphabetical order
 Meet always puts you at the top of the People list, so you have to work out who is before you.
 This Chrome extension shows it in a small card in the call:
 
-<img src="docs/hero.png" alt="The card in a Google Meet call: You speak after David Varga, 7 of 8, Today starts Nóra Pap" width="720">
+<img src="docs/hero.png" alt="The card in a Google Meet call: You speak after David Varga, 7/8, progress bar, Today starts Nóra Pap" width="720">
 
 - **You speak after David Varga**: the person alphabetically before you among the people in the call.
-- **7 of 8**: your place in today's order (shown when "Today starts" is set).
+- **7/8** and the bar under it: your place in today's order (shown when "Today starts" is set).
 - **Today starts**: optional. Pick it once; on the next days the next person alphabetically starts.
 - **Today's order**: the whole numbered list, starting with today's first speaker, you highlighted.
 
@@ -18,6 +18,8 @@ No account, no setup, no team list. Names come from the call and never leave you
 
 - Shows **after whom you speak** in an alphabetical standup, live, in the Meet call.
 - **Works on its own**: no need to open the People panel; the card appears a second after you join.
+- **Drag it anywhere**: move the card (or the minimized button) wherever it doesn't cover Meet; the spot is kept for the next calls.
+- **Progress bar** through today's order, and the card lights up when you're next (blue) or it's your turn (green).
 - **Updates live** when people join or leave (late joiners, two people with similar names, someone dropping out).
 - **Who starts today** (optional): pick once, then it rotates alphabetically every weekday by itself.
   People who are absent are skipped; days you missed are caught up.
@@ -31,7 +33,7 @@ No account, no setup, no team list. Names come from the call and never leave you
   standup is recognised by who is in the call.
 - Handles Meet's quirks: your own name pinned on top, "Merged audio" groups from meeting rooms,
   the same account joined from two devices, accents in names (Dávid / David).
-- **Looks like Meet**: dark Material card, Meet-style menu, can be minimized to a round button.
+- **Looks like Meet**: dark Material card, Meet-style menu, can be minimized to a small button that still shows your turn, and dragged anywhere.
 - **Private**: no account, no server, no analytics; data stays in your browser.
 - **Toolbar window**: click the icon to see update status, your standups (who starts today and next time,
   links, people) and fix or forget them. The icon shows **↑** when an update is waiting.
@@ -97,6 +99,7 @@ From then on:
 - on the next standup day, the **next person alphabetically** starts, and so on around the list;
 - people who are not in the call are skipped; weekends don't count;
 - after the call has run for 3 minutes, today's starter is remembered, so the rotation continues by itself;
+  if the person whose turn it is joins late, they become today's starter (someone leaving changes nothing; a starter you picked stays);
 - if you missed some days, those days are skipped over (one person per weekday). If the guess is wrong, just pick the right person.
 
 Pick **Don't track who starts** at the bottom of the menu to turn it off.
@@ -145,9 +148,10 @@ and the rotation continues. A call with different people (a 1:1, another team) s
 
 ### Minimize
 
-Click **–** to shrink the card to a round button; click the button to open it again.
+Click **–** to shrink the card to a small button that still shows your turn ("After David · 9/12", "You're next"); click it to open the card again.
+Drag the card or the button by any empty spot to move it; it stays there in the next calls.
 
-<img src="docs/minimized.png" alt="Minimized round button" width="56">
+<img src="docs/minimized.png" alt="Minimized button: After David · 9/12" width="184">
 
 ## The toolbar window
 
